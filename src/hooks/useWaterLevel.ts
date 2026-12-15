@@ -38,9 +38,10 @@ export const useWaterLevel = () => {
                                 // Strategy 1 (primary): og:description meta tag — this is the OFFICIAL,
                                 // confirmed weekly percentage shown as the headline figure on embalses.net.
                                 // Example: 'El embalse de Las Conchas acumula 68 hm3 (85.00%)...'
-                                const ogMatch = html.match(/og:description[^>]+content="[^"]*?(\d{1,3})[.,](\d{1,2})%/);
+                                // Accepts "85.00%", "33,75 %" (format used since Dec 2026) and "34 %".
+                                const ogMatch = html.match(/og:description[^>]+content="[^"]*?(\d{1,3})(?:[.,](\d{1,2}))?\s*%/);
                                             if (ogMatch) {
-                                                            const percentage = parseFloat(`${ogMatch[1]}.${ogMatch[2]}`);
+                                                            const percentage = parseFloat(`${ogMatch[1]}.${ogMatch[2] ?? '0'}`);
                                                             setData({ percentage, loading: false, error: null, lastUpdated: new Date() });
                                                             return;
                                             }
@@ -58,7 +59,7 @@ export const useWaterLevel = () => {
                                 const dateIdx = html.indexOf(dateStr);
                                             if (dateIdx > -1) {
                                                             const snippet = html.substring(dateIdx, dateIdx + 300);
-                                                            const pctMatch = snippet.match(/(\d{1,3})[,.](\d{1,2})%/);
+                                                            const pctMatch = snippet.match(/(\d{1,3})[,.](\d{1,2})\s*%/);
                                                             if (pctMatch) {
                                                                               const percentage = parseFloat(`${pctMatch[1]}.${pctMatch[2]}`);
                                                                               setData({ percentage, loading: false, error: null, lastUpdated: new Date() });
