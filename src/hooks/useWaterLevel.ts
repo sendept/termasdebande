@@ -17,6 +17,23 @@ export const useWaterLevel = () => {
 
         useEffect(() => {
                   const fetchWaterLevel = async () => {
+                              // Primary source: data/water-level.json, updated every 3 hours by a
+                              // GitHub Action (embalses.net blocks the DreamHost server).
+                              try {
+                                            const jsonUrl = `https://raw.githubusercontent.com/sendept/termasdebande/main/data/water-level.json?t=${Date.now()}`;
+                                            const res = await fetch(jsonUrl, { cache: "no-store" });
+                                            if (res.ok) {
+                                                            const json = await res.json();
+                                                            if (typeof json.percentage === "number") {
+                                                                              setData({ percentage: json.percentage, loading: false, error: null, lastUpdated: new Date() });
+                                                                              return;
+                                                            }
+                                            }
+                              } catch {
+                                            // fall through to the proxy
+                              }
+
+                              // Fallback: own PHP proxy on DreamHost.
                               try {
                                             const targetUrl = "https://www.embalses.net/pantano-706-las-conchas.html";
 
