@@ -1,7 +1,8 @@
 {
   "percentage": 33.75,
-  "data_date": "14 de diciembre de 2026",
-  "source": "https://www.embalses.net/pantano-706-las-conchas.html",
-  "source_text": "El embalse Las Conchas almacena 27 hm³, el 33,75 % de su capacidad. El volumen almacenado no varía respecto a la semana anterior. El volumen se sitúa 1 hm³ por debajo del volumen de la misma semana de 2025. El volumen se sitúa 2,5 hm³ por debajo de la media de los diez años anteriores para esta semana. Datos del 14 de diciembre de 2026.",
-  "fetched_at": "2026-12-15T20:30:00+00:00"
+  "volume_hm3": 27.0,
+  "capacity_hm3": 80.0,
+  "data_date": "2026-12-15",
+  "source": "MITECO Boletín Hidrológico (BD-Embalses)",
+  "fetched_at": "2026-12-16T22:27:16+00:00"
 }
