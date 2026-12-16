@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Fetch the OFFICIAL weekly level of Las Conchas from embalses.net and
-save it to data/water-level.json. Run by GitHub Actions on a schedule,
-because embalses.net blocks requests from the DreamHost server.
+save it to data/water-level.json. Run on the owner's Mac by
+scripts/update-water-level.sh, because embalses.net blocks data-centre
+servers (DreamHost, GitHub Actions).
 
 Uses only the og:description meta tag (official weekly figure).
 Never the "Tiempo Real" table, which is unconfirmed.
@@ -26,8 +27,7 @@ req = urllib.request.Request(URL, headers={
 
 
 def fail(msg):
-    # "::error::" makes GitHub show the message as a public annotation on the run.
-    print(f"::error::{msg}")
+        print(f"ERROR: {msg}")
     sys.exit(1)
 
 

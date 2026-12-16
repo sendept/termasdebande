@@ -17,8 +17,8 @@ export const useWaterLevel = () => {
 
         useEffect(() => {
                   const fetchWaterLevel = async () => {
-                              // Primary source: data/water-level.json, updated every 3 hours by a
-                              // GitHub Action (embalses.net blocks the DreamHost server).
+                              // Primary source: data/water-level.json, updated every 3 hours from the
+                              // owner's Mac (embalses.net blocks data-centre servers).
                               try {
                                             const jsonUrl = `https://raw.githubusercontent.com/sendept/termasdebande/main/data/water-level.json?t=${Date.now()}`;
                                             const res = await fetch(jsonUrl, { cache: "no-store" });
