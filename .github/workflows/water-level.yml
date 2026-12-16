@@ -1,0 +1,41 @@
+name: Update water level
+
+# Fetches the official weekly figure for Las Conchas from MITECO's reservoir
+# database and stores it in data/water-level.json, which the site reads.
+
+on:
+  schedule:
+    - cron: "17 */6 * * *" # every 6 hours (data is weekly)
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: water-level
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install database tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq mdbtools >/dev/null
+          pip install -q openpyxl
+      - name: Fetch level from MITECO
+        run: python3 scripts/fetch-water-level-miteco.py
+      - name: Commit if changed
+        run: |
+          if git diff --quiet -- data/water-level.json; then
+            echo "No change"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/water-level.json
+          git commit -m "Update water level"
+          git pull --rebase
+          git push
