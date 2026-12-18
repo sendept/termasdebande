@@ -12,6 +12,7 @@ import json
 import subprocess
 import sys
 import tempfile
+import time
 import unicodedata
 import urllib.request
 import zipfile
@@ -54,17 +55,27 @@ def parse_date(s):
     return None
 
 
-# 1. Download
-try:
-    req = urllib.request.Request(URL, headers={"User-Agent": "Mozilla/5.0 termasdebande.com"})
-    data = urllib.request.urlopen(req, timeout=120).read()
-except Exception as e:
-    fail(f"could not download MITECO database: {type(e).__name__}: {e}")
+# 1. Download (MITECO's server sometimes drops the connection mid-file, so retry)
+data, last_error = None, None
+for attempt in range(1, 6):
+    try:
+        req = urllib.request.Request(URL, headers={"User-Agent": "Mozilla/5.0 termasdebande.com"})
+        with urllib.request.urlopen(req, timeout=120) as resp:
+            expected = int(resp.headers.get("Content-Length") or 0)
+            body = resp.read()
+        if expected and len(body) != expected:
+            raise IOError(f"got {len(body)} of {expected} bytes")
+        zipfile.ZipFile(io.BytesIO(body)).testzip()
+        data = body
+        break
+    except Exception as e:
+        last_error = f"{type(e).__name__}: {e}"
+        print(f"attempt {attempt} failed: {last_error}")
+        time.sleep(30 * attempt)
+if data is None:
+    fail(f"could not download MITECO database after 5 attempts: {last_error}")
 
-try:
-    zf = zipfile.ZipFile(io.BytesIO(data))
-except zipfile.BadZipFile:
-    fail(f"MITECO download is not a zip ({len(data)} bytes)")
+zf = zipfile.ZipFile(io.BytesIO(data))
 names = zf.namelist()
 note(f"zip contains: {names}")
 
